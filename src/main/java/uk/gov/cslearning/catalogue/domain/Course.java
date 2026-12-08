@@ -75,7 +75,7 @@ public class Course {
 
     private Collection<LearningTagPartialDto> learningTags = new ArrayList<>();
 
-    private CourseLevelEntity level;
+    private String level;
 
     public Course() {
     }
