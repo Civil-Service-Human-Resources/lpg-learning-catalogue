@@ -18,6 +18,12 @@ apply plugin: 'jacoco'
 */
 ext['tomcat.version'] = '11.0.25'
 
+/*
+    Spring Boot 4.1.1 manages Hibernate 7.4.5.Final, which is affected by CVE-2026-77874 and CVE-2026-133442.
+    Override to 7.4.17.Final. This can be removed once Spring Boot manages a patched version.
+*/
+ext['hibernate.version'] = '7.4.17.Final'
+
 java {
     toolchain {
         languageVersion = JavaLanguageVersion.of(25)
