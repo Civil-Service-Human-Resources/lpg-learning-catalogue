@@ -1,17 +1,16 @@
 package uk.gov.cslearning.catalogue.domain;
 
+import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-
-import jakarta.persistence.*;
 
 @Entity
 @Getter
 @Setter
 @NoArgsConstructor
 @Table(name = "course_status")
-public class CourseStatusEntity {
+public class CourseStatusEntity implements LookupEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

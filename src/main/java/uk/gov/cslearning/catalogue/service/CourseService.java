@@ -12,6 +12,8 @@ import uk.gov.cslearning.catalogue.api.v2.model.CourseSearchParameters;
 import uk.gov.cslearning.catalogue.api.v2.model.RequiredLearningIdMap;
 import uk.gov.cslearning.catalogue.domain.CivilServant.CivilServant;
 import uk.gov.cslearning.catalogue.domain.Course;
+import uk.gov.cslearning.catalogue.domain.CourseEntity;
+import uk.gov.cslearning.catalogue.domain.CourseStatusEntity;
 import uk.gov.cslearning.catalogue.domain.Owner.OwnerFactory;
 import uk.gov.cslearning.catalogue.domain.Status;
 import uk.gov.cslearning.catalogue.domain.learningTag.LearningTagPartialDto;
@@ -24,6 +26,7 @@ import uk.gov.cslearning.catalogue.exception.CourseCannotByDeletedException;
 import uk.gov.cslearning.catalogue.repository.elastic.CourseRepository;
 import uk.gov.cslearning.catalogue.repository.sql.ICourseRepository;
 import uk.gov.cslearning.catalogue.repository.sql.ICourseStatusRepository;
+import uk.gov.cslearning.catalogue.service.entityLookup.EntityLookupService;
 import uk.gov.cslearning.catalogue.service.registry.RegistryService;
 
 import java.time.Clock;
@@ -37,6 +40,8 @@ import java.util.function.Supplier;
 @Service
 public class CourseService {
     private static final Pageable DEFAULT_PAGEABLE = PageRequest.of(0, 10000);
+
+    private final EntityLookupService entityLookupService;
 
     private final CourseRepository courseRepository;
 
@@ -56,10 +61,11 @@ public class CourseService {
 
     private final LearningTagService learningTagService;
 
-    public CourseService(CourseRepository courseRepository,
+    public CourseService(EntityLookupService entityLookupService, CourseRepository courseRepository,
                          EventService eventService, RegistryService registryService, OwnerFactory ownerFactory,
                          AuthoritiesService authoritiesService, CourseValidator courseValidator,
                          ICourseRepository iCourseRepository, ICourseStatusRepository iCourseStatusRepository, LearningTagService learningTagService) {
+        this.entityLookupService = entityLookupService;
         this.courseRepository = courseRepository;
         this.eventService = eventService;
         this.registryService = registryService;
@@ -91,6 +97,13 @@ public class CourseService {
         }
 
         courseRepository.save(course);
+
+        CourseStatusEntity courseStatusEntity = entityLookupService.getCourseStatus(course.getStatus().getValue());
+        CourseEntity courseEntity = new CourseEntity(course.getId(), course.getTitle(), course.getShortDescription(), courseStatusEntity);
+        if (course.getLevel() != null) {
+            courseEntity.setLevel(entityLookupService.getCourseLevel(course.getLevel()));
+        }
+        iCourseRepository.save(courseEntity);
 
         return course;
     }
