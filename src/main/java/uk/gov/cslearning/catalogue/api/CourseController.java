@@ -9,7 +9,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.util.UriComponentsBuilder;
 import uk.gov.cslearning.catalogue.Utils;
 import uk.gov.cslearning.catalogue.domain.CivilServant.CivilServant;
 import uk.gov.cslearning.catalogue.domain.Course;
@@ -45,13 +44,12 @@ public class CourseController {
     }
 
     @PostMapping
+    @ResponseStatus(CREATED)
+    @ResponseBody
     @PreAuthorize("(hasAnyAuthority(T(uk.gov.cslearning.catalogue.domain.Roles).LEARNING_CREATE, T(uk.gov.cslearning.catalogue.domain.Roles).LEARNING_MANAGER, T(uk.gov.cslearning.catalogue.domain.Roles).CSL_AUTHOR))")
-    public ResponseEntity<Void> create(@RequestBody Course course, UriComponentsBuilder builder, Authentication authentication) {
+    public Course create(@RequestBody Course course, Authentication authentication) {
         log.debug("Creating course {}", course);
-
-        Course newCourse = courseService.createCourse(course, authentication);
-
-        return ResponseEntity.created(builder.path("/courses/{courseId}").build(newCourse.getId())).build();
+        return courseService.createCourse(course, authentication);
     }
 
     @GetMapping

@@ -10,7 +10,7 @@ import lombok.Setter;
 @Getter
 @Table(name = "course_levels")
 @NoArgsConstructor
-public class CourseLevelEntity {
+public class CourseLevelEntity implements LookupEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(nullable = false)

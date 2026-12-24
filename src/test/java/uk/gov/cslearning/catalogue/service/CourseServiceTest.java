@@ -1,11 +1,11 @@
 package uk.gov.cslearning.catalogue.service;
 
-import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.junit.jupiter.MockitoExtension;
 import com.google.common.collect.ImmutableList;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
@@ -14,12 +14,9 @@ import org.springframework.security.core.Authentication;
 import uk.gov.cslearning.catalogue.domain.CivilServant.CivilServant;
 import uk.gov.cslearning.catalogue.domain.CivilServant.OrganisationalUnit;
 import uk.gov.cslearning.catalogue.domain.CivilServant.Profession;
-import uk.gov.cslearning.catalogue.domain.Course;
+import uk.gov.cslearning.catalogue.domain.*;
 import uk.gov.cslearning.catalogue.domain.Owner.Owner;
 import uk.gov.cslearning.catalogue.domain.Owner.OwnerFactory;
-import uk.gov.cslearning.catalogue.domain.Scope;
-import uk.gov.cslearning.catalogue.domain.Status;
-import uk.gov.cslearning.catalogue.domain.Visibility;
 import uk.gov.cslearning.catalogue.domain.module.Audience;
 import uk.gov.cslearning.catalogue.domain.module.FaceToFaceModule;
 import uk.gov.cslearning.catalogue.domain.module.LinkModule;
@@ -28,6 +25,7 @@ import uk.gov.cslearning.catalogue.domain.validation.CourseValidator;
 import uk.gov.cslearning.catalogue.repository.elastic.CourseRepository;
 import uk.gov.cslearning.catalogue.repository.sql.ICourseRepository;
 import uk.gov.cslearning.catalogue.repository.sql.ICourseStatusRepository;
+import uk.gov.cslearning.catalogue.service.entityLookup.EntityLookupService;
 import uk.gov.cslearning.catalogue.service.registry.RegistryService;
 
 import java.net.MalformedURLException;
@@ -67,6 +65,9 @@ public class CourseServiceTest {
 
     @Mock
     private Authentication authentication;
+
+    @Mock
+    private EntityLookupService entityLookupService;
 
     @Mock
     private OwnerFactory ownerFactory;
@@ -150,7 +151,7 @@ public class CourseServiceTest {
     @Test
     public void shouldCreateCourse() {
         Course course = new Course();
-
+        course.setLevel("EXPERT");
         Owner owner = new Owner();
         owner.setOrganisationalUnit(ORGANISATIONAL_UNIT_CODE);
         owner.setProfession(PROFESSION_ID);
@@ -169,6 +170,8 @@ public class CourseServiceTest {
         when(ownerFactory.create(civilServant)).thenReturn(owner);
         when(courseRepository.save(course)).thenReturn(course);
 
+        when(entityLookupService.getCourseLevel("EXPERT")).thenReturn(new CourseLevelEntity());
+        when(entityLookupService.getCourseStatus("Draft")).thenReturn(new CourseStatusEntity());
         Course createdCourse = courseService.createCourse(course, authentication);
         Owner createdOwner = createdCourse.getOwner();
 
